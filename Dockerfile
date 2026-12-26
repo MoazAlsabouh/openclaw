@@ -494,6 +494,12 @@ RUN install -d -m 0755 -o node -g node /home/node/.config && \
     stat -c '%U:%G %a' /home/node/.config | grep -qx 'node:node 755' && \
     stat -c '%U:%G %a' /home/node/.config/openclaw | grep -qx 'node:node 700'
 
+# Seed a minimal default config so fresh deployments without a persistent volume
+# do not fail startup with exit code 78.
+RUN printf '{\n  "gateway": {\n    "mode": "local"\n  }\n}\n' > /home/node/.openclaw/openclaw.json \
+ && chown node:node /home/node/.openclaw/openclaw.json \
+ && chmod 600 /home/node/.openclaw/openclaw.json
+
 ENV NODE_ENV=production
 # Limit glibc arena fragmentation; container environment overrides remain authoritative.
 ENV MALLOC_ARENA_MAX=2
